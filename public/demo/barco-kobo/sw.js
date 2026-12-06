@@ -1,5 +1,5 @@
 /* バーコ工房 service worker — cache-first app shell (offline support). */
-var CACHE = "barco-kobo-v3";
+var CACHE = "barco-kobo-v4";
 // "." は入れない。末尾の / を外して転送するサーバー（LP の Next.js など）では、
 // 転送された応答を画面の読み込みに返すとブラウザがエラーにするため。
 var ASSETS = [
