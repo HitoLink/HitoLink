@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>バーコ工房 — 数字を入れるだけのバーコードづくり</title>
+  <meta name="description" content="JAN（EAN-13・EAN-8）・Code128・Code39 のバーコードを、スマホの中だけで作る。チェックデジットは自動。PNG 保存・印刷・A4 ラベルのまとめ作りも。" />
+  <meta name="theme-color" content="#2d3a6b" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="バーコ工房" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- HitoLink DS fonts: Latin=Inter, JP body=Noto Sans JP, JP display=Zen Kaku Gothic New -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" />
+  <!-- HitoLink DS icons: Material Symbols Rounded -->
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-25..200&display=block" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-screen="make">
+  <main class="app" id="app">
+    <header class="topbar anim-fade-in">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="material-symbols-rounded">barcode</span>
+        </span>
+        <span>
+          <span class="brand-name">バーコ工房</span>
+          <span class="brand-sub">数字を入れるだけでバーコード</span>
+        </span>
+      </div>
+      <span class="screen-name" id="screenName">つくる</span>
+    </header>
+
+    <!-- 共有のプレビュー (つくる・見た目・保存で出す) -->
+    <section class="preview-card" id="previewCard" aria-label="できあがり">
+      <div class="preview-stage" id="previewStage">
+        <canvas id="previewCanvas" class="preview-canvas" aria-label="バーコードの画像"></canvas>
+        <div class="preview-empty is-hidden" id="previewEmpty">
+          <span class="material-symbols-rounded">barcode_reader</span>
+          <p id="previewEmptyText">数字や文字を入れると、ここにバーコードが出ます。</p>
+        </div>
+      </div>
+      <div class="preview-meta" id="previewMeta">
+        <span class="chip" id="metaType">JAN-13</span>
+        <span class="meta-text tabular" id="metaSize"></span>
+      </div>
+    </section>
+
+    <!-- ========== 1. つくる ========== -->
+    <section class="screen" id="screen-make" data-title="つくる">
+      <div class="section-head">
+        <span class="section-title">種類をえらぶ</span>
+        <button class="link-btn" id="typeHelpBtn" type="button">どれを選ぶ？</button>
+      </div>
+      <div class="type-grid" id="typeGrid" role="radiogroup" aria-label="バーコードの種類">
+        <button type="button" class="type-tile" data-type="ean13" role="radio">
+          <span class="type-name">JAN-13</span><span class="type-sub">EAN-13・お店の商品</span>
+        </button>
+        <button type="button" class="type-tile" data-type="ean8" role="radio">
+          <span class="type-name">JAN-8</span><span class="type-sub">EAN-8・短縮版</span>
+        </button>
+        <button type="button" class="type-tile" data-type="code128" role="radio">
+          <span class="type-name">Code128</span><span class="type-sub">英数字・記号・管理番号</span>
+        </button>
+        <button type="button" class="type-tile" data-type="code39" role="radio">
+          <span class="type-name">Code39</span><span class="type-sub">英大文字と数字・備品</span>
+        </button>
+      </div>
+      <div class="notice-body is-hidden" id="typeHelp">
+        <p><strong>JAN-13 / JAN-8</strong>: お店の商品のバーコード（EAN）。数字だけ。最後の 1 桁（チェックデジット）は自動で計算します。<br />
+        ※ 本物の商品として売るには、GS1 Japan に登録した番号が要ります。お店の中だけで使う番号は「2」で始めるのが慣例です。</p>
+        <p><strong>Code128</strong>: 半角の英数字と記号が全部使えて、短くまとまります。管理番号・会員番号など、迷ったらこれ。</p>
+        <p><strong>Code39</strong>: 英大文字・数字と一部の記号だけ。横に長くなりますが、古い読み取り機でも読みやすい形です。</p>
+      </div>
+
+      <div class="field">
+        <label for="valueInput" id="valueLabel">数字（12 桁か 13 桁）</label>
+        <div class="input-row">
+          <input class="input input-big tabular" id="valueInput" type="text" autocomplete="off"
+            autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="numeric" />
+          <button class="icon-btn" type="button" id="clearValue" aria-label="入力を消す"><span class="material-symbols-rounded">backspace</span></button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <button class="link-btn" type="button" id="exampleBtn">例を入れてみる</button>
+      </div>
+
+      <div class="field" id="c39CheckField">
+        <label class="check-row">
+          <input type="checkbox" id="c39Check" />
+          <span>チェック文字（mod 43）を付ける<small>読み取り機の設定で「チェックあり」の時だけ</small></span>
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="memoInput">メモ<span class="opt">（任意・履歴で探すときに）</span></label>
+        <input class="input" id="memoInput" type="text" maxlength="40" placeholder="例）手作りジャム 小 / 備品 プロジェクター" />
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-ghost" type="button" id="keepBtn"><span class="material-symbols-rounded size-20">bookmark_add</span><span>履歴に残す</span></button>
+        <button class="btn btn-primary" type="button" id="toSaveBtn"><span class="material-symbols-rounded size-20">ios_share</span><span>保存・印刷へ</span></button>
+      </div>
+      <button class="go-look" type="button" id="toLookBtn">
+        <span class="material-symbols-rounded size-20">tune</span><span>大きさ・余白・数字の表示を変える</span>
+        <span class="material-symbols-rounded size-20 chev">chevron_right</span>
+      </button>
+    </section>
+
+    <!-- ========== 2. 見た目の調整 ========== -->
+    <section class="screen" id="screen-look" data-title="見た目">
+      <div class="card">
+        <div class="field">
+          <label>バーの太さ<span class="opt">（画像の細かさ）</span></label>
+          <div class="seg" id="segModule">
+            <button type="button" data-v="2">細い</button>
+            <button type="button" data-v="3">ふつう</button>
+            <button type="button" data-v="4">太い</button>
+            <button type="button" data-v="6">特大</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="heightRange">高さ <span class="tabular range-val" id="heightVal"></span></label>
+          <input type="range" id="heightRange" min="15" max="100" step="1" class="range" />
+        </div>
+        <div class="field">
+          <label>左右の余白<span class="opt">（読み取りに必要な白い部分）</span></label>
+          <div class="seg" id="segQuiet">
+            <button type="button" data-v="1">標準</button>
+            <button type="button" data-v="1.5">広め</button>
+            <button type="button" data-v="2">とても広め</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="check-row switch-row">
+            <span>数字（文字）を下に出す</span>
+            <span class="switch"><input type="checkbox" id="showText" /><span class="track"></span><span class="thumb"></span></span>
+          </label>
+        </div>
+        <div class="field">
+          <label>バーの色</label>
+          <div class="seg" id="segColor">
+            <button type="button" data-v="#000000"><span class="swatch" style="background:#000"></span>黒</button>
+            <button type="button" data-v="#15130f"><span class="swatch" style="background:#15130f"></span>墨</button>
+            <button type="button" data-v="#2d3a6b"><span class="swatch" style="background:#2d3a6b"></span>藍</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>背景</label>
+          <div class="seg" id="segBg">
+            <button type="button" data-v="white">白</button>
+            <button type="button" data-v="clear">透明（PNG）</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mono-check" id="monoCheck">
+        <span class="material-symbols-rounded is-filled" id="monoIcon">check_circle</span>
+        <div>
+          <p class="mono-title" id="monoTitle">白黒の印刷でも読みやすい組み合わせです</p>
+          <p class="mono-note" id="monoNote"></p>
+        </div>
+      </div>
+      <label class="check-row switch-row card mono-toggle">
+        <span>白黒プリンタで刷った見え方を試す<small>プレビューだけ荒い白黒にします</small></span>
+        <span class="switch"><input type="checkbox" id="monoPreview" /><span class="track"></span><span class="thumb"></span></span>
+      </label>
+      <button class="link-btn reset-look" type="button" id="resetLook">見た目を最初に戻す</button>
+    </section>
+
+    <!-- ========== 3. 保存・共有・印刷 ========== -->
+    <section class="screen" id="screen-save" data-title="保存">
+      <div class="save-grid">
+        <button class="save-tile" type="button" id="pngBtn">
+          <span class="save-ico"><span class="material-symbols-rounded is-filled">download</span></span>
+          <span class="save-name">PNG で保存</span>
+          <span class="save-desc" id="pngDesc">画像ファイルにする</span>
+        </button>
+        <button class="save-tile" type="button" id="shareBtn">
+          <span class="save-ico"><span class="material-symbols-rounded is-filled">share</span></span>
+          <span class="save-name">共有</span>
+          <span class="save-desc" id="shareDesc">LINE・メール・写真へ</span>
+        </button>
+        <button class="save-tile accent" type="button" id="printBtn">
+          <span class="save-ico"><span class="material-symbols-rounded is-filled">print</span></span>
+          <span class="save-name">印刷</span>
+          <span class="save-desc">実寸で 1 枚</span>
+        </button>
+        <button class="save-tile" type="button" id="toSheetBtn">
+          <span class="save-ico"><span class="material-symbols-rounded is-filled">view_module</span></span>
+          <span class="save-name">A4 ラベル</span>
+          <span class="save-desc">たくさん並べる</span>
+        </button>
+      </div>
+      <div class="card">
+        <div class="field">
+          <label>印刷の大きさ<span class="opt" id="printSizeNote"></span></label>
+          <div class="seg" id="segPrint">
+            <button type="button" data-v="0.8">80%</button>
+            <button type="button" data-v="1">100%</button>
+            <button type="button" data-v="1.5">150%</button>
+            <button type="button" data-v="2">200%</button>
+          </div>
+        </div>
+        <p class="hint">印刷画面で「拡大・縮小しない（100%）」を選ぶと、この大きさで刷れます。</p>
+      </div>
+    </section>
+
+    <!-- ========== 4. A4 ラベルまとめ作り ========== -->
+    <section class="screen" id="screen-sheet" data-title="まとめ作り">
+      <div class="card">
+        <div class="field">
+          <label for="sheetInput">1 行に 1 つ<span class="opt">（「値,メモ」でメモも付く）</span></label>
+          <textarea class="input textarea tabular" id="sheetInput" rows="6" spellcheck="false" autocapitalize="off"
+            placeholder="2000000000015,りんごジャム&#10;2000000000022,いちごジャム&#10;2000000000039"></textarea>
+        </div>
+        <div class="field">
+          <label>種類</label>
+          <div class="seg seg-4" id="segSheetType">
+            <button type="button" data-v="ean13">JAN-13</button>
+            <button type="button" data-v="ean8">JAN-8</button>
+            <button type="button" data-v="code128">Code128</button>
+            <button type="button" data-v="code39">Code39</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>用紙（A4）</label>
+          <div id="segLayout">
+            <p class="seg-cap">エーワンのラベル用紙（同じ面付けの品番も使えます）</p>
+            <div class="seg">
+              <button type="button" data-v="a12">72212<small>12 面 86.4×42.3</small></button>
+              <button type="button" data-v="a24">72224<small>24 面 66×33.9</small></button>
+              <button type="button" data-v="a44">72244<small>44 面 48.3×25.4</small></button>
+            </div>
+            <p class="seg-cap">汎用（余白は決め打ち）</p>
+            <div class="seg">
+              <button type="button" data-v="12">12 面<small>2×6</small></button>
+              <button type="button" data-v="24">24 面<small>3×8</small></button>
+              <button type="button" data-v="44">44 面<small>4×11</small></button>
+            </div>
+          </div>
+        </div>
+        <div class="field two-col">
+          <label class="check-row"><input type="checkbox" id="sheetMemo" /><span>メモも印刷</span></label>
+          <label class="check-row"><input type="checkbox" id="sheetBorder" /><span>切り取り線</span></label>
+        </div>
+        <div class="field">
+          <label class="check-row"><input type="checkbox" id="sheetRepeat" /><span>1 行目の値でシートを埋める<small>同じラベルをたくさん作るとき</small></span></label>
+        </div>
+        <div class="field start-at">
+          <label for="sheetSkip">使用済みの面を飛ばす<small>途中まで使った用紙に刷るとき（左上から数える）</small></label>
+          <input class="input input-sm tabular" id="sheetSkip" type="number" min="0" max="43" value="0" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="status" id="sheetStatus" role="status" aria-live="polite"></div>
+      <div class="sheet-preview-wrap" id="sheetPreviewWrap"></div>
+      <div class="action-row even">
+        <button class="btn btn-ghost" type="button" id="sheetFromCurrent"><span class="material-symbols-rounded size-20">add</span><span>いまのを足す</span></button>
+        <button class="btn btn-accent" type="button" id="sheetPrintBtn"><span class="material-symbols-rounded size-20">print</span><span>印刷する</span></button>
+      </div>
+      <p class="hint">エーワンの品番は公式の寸法に合わせています。プリンタによって 1〜2mm ずれることがあるので、最初は普通の紙に試し刷りして、ラベル用紙に重ねて確かめてください。印刷のときは「拡大・縮小なし（100%）」にしてください。</p>
+    </section>
+
+    <!-- ========== 5. 履歴 ========== -->
+    <section class="screen" id="screen-history" data-title="履歴">
+      <div class="search-row">
+        <span class="material-symbols-rounded size-20">search</span>
+        <input class="input" id="historySearch" type="search" placeholder="メモや番号でさがす" />
+      </div>
+      <div class="hist-list" id="histList"></div>
+      <div class="empty" id="histEmpty">
+        <span class="material-symbols-rounded">history</span>
+        <p>まだ履歴はありません。<br />「履歴に残す」か、保存・印刷すると、ここに並びます。</p>
+      </div>
+    </section>
+
+    <!-- ========== 6. 設定 ========== -->
+    <section class="screen" id="screen-settings" data-title="設定">
+      <div class="card">
+        <div class="field">
+          <label>最初に選ばれている種類</label>
+          <div class="seg seg-4" id="segDefaultType">
+            <button type="button" data-v="ean13">JAN-13</button>
+            <button type="button" data-v="ean8">JAN-8</button>
+            <button type="button" data-v="code128">Code128</button>
+            <button type="button" data-v="code39">Code39</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="check-row switch-row">
+            <span>保存・印刷したら自動で履歴に残す</span>
+            <span class="switch"><input type="checkbox" id="autoKeep" /><span class="track"></span><span class="thumb"></span></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-head"><span class="section-title">はじめに</span></div>
+      <div class="notice-body intro">
+        <p>バーコ工房は、数字や文字から<strong>バーコードの画像を作る</strong>道具です。作ったものは<strong>この端末の中だけ</strong>に保存され、外には送りません。オフラインでも使えます。</p>
+        <p>符号化（JAN のチェックデジット、Code128・Code39 の並び）は、公開されている例と照らして確かめています。ただし<strong>お店のレジや、お手持ちの読み取り機で必ず読めるとは限りません</strong>。紙の質・プリンタ・大きさで変わります。使う前に、実際の読み取り機で 1 枚試してください。</p>
+        <p>JAN（EAN）の番号を本物の商品に付けて売るには、GS1 Japan に事業者の登録が要ります。お店の中や自宅の整理だけなら、「2」で始まる番号（インストアコード）を使うのが慣例です。</p>
+      </div>
+
+      <div class="section-head"><span class="section-title">データ</span></div>
+      <div class="card data-card">
+        <p class="hint" id="dataInfo"></p>
+        <button class="btn btn-ghost btn-danger-ghost btn-block" type="button" id="wipeBtn">
+          <span class="material-symbols-rounded size-20">delete_forever</span><span>履歴と設定をすべて消す</span>
+        </button>
+      </div>
+      <p class="foot">
+        バーコ工房 v0.1.0 — HitoLink 量産 8 本目<br />
+        HitoLink Design System v0.2 準拠
+      </p>
+    </section>
+  </main>
+
+  <!-- 下のタブ (6 画面) -->
+  <nav class="tabbar" id="tabbar" aria-label="画面">
+    <a href="#make" data-screen="make"><span class="material-symbols-rounded">barcode</span><span>つくる</span></a>
+    <a href="#look" data-screen="look"><span class="material-symbols-rounded">tune</span><span>見た目</span></a>
+    <a href="#save" data-screen="save"><span class="material-symbols-rounded">ios_share</span><span>保存</span></a>
+    <a href="#sheet" data-screen="sheet"><span class="material-symbols-rounded">view_module</span><span>まとめ</span></a>
+    <a href="#history" data-screen="history"><span class="material-symbols-rounded">history</span><span>履歴</span></a>
+    <a href="#settings" data-screen="settings"><span class="material-symbols-rounded">settings</span><span>設定</span></a>
+  </nav>
+
+  <!-- 保存できない端末向け: 画像を長押しで保存 -->
+  <div class="scrim" id="imgScrim" role="dialog" aria-modal="true" aria-labelledby="imgTitle">
+    <div class="sheet anim-pop-in">
+      <div class="sheet-head">
+        <span class="sheet-title" id="imgTitle">画像を長押しして保存</span>
+        <button class="icon-btn" id="imgClose" aria-label="閉じる"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <img id="imgFallback" class="img-fallback" alt="バーコードの画像" />
+      <p class="hint">この端末では直接ファイルに保存できないため、画像を長押しして「写真に追加」や「画像を保存」を選んでください。</p>
+    </div>
+  </div>
+
+  <!-- メモの編集 -->
+  <div class="scrim" id="memoScrim" role="dialog" aria-modal="true" aria-labelledby="memoTitle">
+    <div class="sheet anim-pop-in">
+      <div class="sheet-head">
+        <span class="sheet-title" id="memoTitle">メモを変える</span>
+        <button class="icon-btn" id="memoClose" aria-label="閉じる"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <div class="field">
+        <label for="memoEdit" id="memoEditLabel"></label>
+        <input class="input" id="memoEdit" type="text" maxlength="40" />
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" id="memoSave"><span class="material-symbols-rounded">check</span><span>このメモにする</span></button>
+    </div>
+  </div>
+
+  <!-- 元に戻す・お知らせ -->
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite">
+    <span class="material-symbols-rounded size-20" id="snackIcon">delete</span>
+    <span id="snackText">削除しました</span>
+    <button class="snack-undo" id="undoBtn">元に戻す</button>
+  </div>
+
+  <!-- 印刷するときだけ出す -->
+  <div id="printArea" class="print-area" aria-hidden="true"></div>
+
+  <script src="barcode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

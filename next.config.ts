@@ -40,6 +40,14 @@ const nextConfig: NextConfig = {
       { source: '/demo/seisa/:path*', destination: '/demo/seisa/index.html' },
     ];
   },
+  // バーコード作りのデモ（public/demo/barco-kobo/ の静的 PWA。相対パスで書いてある）。
+  // rewrite だと URL が /demo/barco-kobo（末尾の / なし）のままになり、相対パスと
+  // service worker のスコープ（/demo/barco-kobo/）から外れるので、index.html へ転送する
+  async redirects() {
+    return [
+      { source: '/demo/barco-kobo', destination: '/demo/barco-kobo/index.html', permanent: false },
+    ];
+  },
   async headers() {
     return [
       {
