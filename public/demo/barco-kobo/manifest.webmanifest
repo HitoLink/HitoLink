@@ -1,0 +1,19 @@
+{
+  "name": "バーコ工房 — 数字を入れるだけのバーコードづくり",
+  "short_name": "バーコ工房",
+  "description": "JAN（EAN-13・EAN-8）・Code128・Code39 のバーコードを端末の中だけで作る。チェックデジットは自動。PNG 保存・印刷・A4 ラベルのまとめ作りも。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf7f2",
+  "theme_color": "#2d3a6b",
+  "lang": "ja",
+  "categories": ["productivity", "utilities", "business"],
+  "icons": [
+    { "src": "icons/icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" },
+    { "src": "icons/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}
