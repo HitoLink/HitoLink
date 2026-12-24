@@ -9,6 +9,7 @@ const navLinks = [
   { label: '概要', href: '#about' },
   { label: '代表挨拶', href: '#ceo' },
   { label: 'プロジェクト', href: '#projects' },
+  { label: 'アプリ', href: '#apps' },
 ];
 
 export default function Navbar() {

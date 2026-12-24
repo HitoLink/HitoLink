@@ -46,6 +46,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/demo/barco-kobo', destination: '/demo/barco-kobo/index.html', permanent: false },
+      // メトロイングリッシュ（public/demo/metro-english/ の静的 PWA。barco-kobo と同じ理由で転送）
+      { source: '/demo/metro-english', destination: '/demo/metro-english/index.html', permanent: false },
     ];
   },
   async headers() {
