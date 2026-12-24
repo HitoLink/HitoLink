@@ -5,6 +5,7 @@ import About from '@/components/sections/About';
 import CeoGreeting from '@/components/sections/CeoGreeting';
 import EngineerGreeting from '@/components/sections/EngineerGreeting';
 import Projects from '@/components/sections/Projects';
+import Apps from '@/components/sections/Apps';
 import Contact from '@/components/sections/Contact';
 
 export default function Home() {
@@ -17,6 +18,7 @@ export default function Home() {
         <CeoGreeting />
         <EngineerGreeting />
         <Projects />
+        <Apps />
         <Contact />
       </main>
       <Footer />

@@ -1,0 +1,19 @@
+{
+  "name": "メトロイングリッシュ — 拍に乗せて動詞の形を反射で",
+  "short_name": "メトロイングリッシュ",
+  "description": "メトロノームの拍に合わせて、過去形・過去分詞・現在進行形・三単現を答える。約80秒の反射トレーニング。",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf7f2",
+  "theme_color": "#2d3a6b",
+  "lang": "ja",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" },
+    { "src": "icons/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}

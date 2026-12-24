@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>メトロイングリッシュ — 拍に乗せて動詞の形を反射で出す</title>
+  <meta name="description" content="メトロノームの拍に合わせて、過去形・過去分詞・現在進行形・三単現を答える。約80秒で終わる、動詞の形の反射トレーニング。" />
+  <meta name="theme-color" content="#2d3a6b" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="メトロイングリッシュ" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-25..200&display=block" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<main class="app">
+  <header class="topbar anim-fade-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><span class="material-symbols-rounded is-filled">music_note</span></span>
+      <span><span class="brand-name">メトロイングリッシュ</span><span class="brand-sub">拍に乗せて、動詞の形を反射で</span></span>
+    </div>
+    <button id="soundToggle" class="icon-btn" aria-label="拍の音を切り替え" title="拍の音">
+      <span class="material-symbols-rounded" id="soundIcon">volume_up</span>
+    </button>
+  </header>
+
+  <!-- 1. 設定（トップ） -->
+  <section id="viewSetup" class="view anim-reveal-up" aria-label="設定">
+    <div class="card">
+      <h2 class="card-title">テンポ</h2>
+      <div class="seg" id="bpmSeg" role="radiogroup" aria-label="テンポ">
+        <button class="seg-btn" role="radio" data-bpm="60"><b>60</b><small>ゆっくり</small></button>
+        <button class="seg-btn" role="radio" data-bpm="80"><b>80</b><small>ふつう</small></button>
+        <button class="seg-btn" role="radio" data-bpm="100"><b>100</b><small>はやい</small></button>
+      </div>
+      <p class="hint">4拍で1問。BPM60なら1問4秒、20問で約80秒。</p>
+    </div>
+    <div class="card">
+      <h2 class="card-title">問題の種類</h2>
+      <div class="chips" id="kindChips">
+        <button class="chip" data-kind="past" aria-pressed="true">過去形</button>
+        <button class="chip" data-kind="pp" aria-pressed="false">過去分詞</button>
+        <button class="chip" data-kind="ing" aria-pressed="false">現在進行形</button>
+        <button class="chip" data-kind="third" aria-pressed="false">三単現</button>
+      </div>
+      <p class="hint">答えは3つの選択肢から、拍の間にタップ。</p>
+      <p class="hint"><span class="material-symbols-rounded size-18" style="vertical-align:-4px">volume_up</span> 拍の音が鳴らないときは、iPhone の消音スイッチ（横のスイッチ）とマナーモードを確認してください。音がなくても、光の点で進められます。</p>
+    </div>
+    <button id="startBtn" class="btn btn-primary btn-xl"><span class="material-symbols-rounded is-filled">play_arrow</span><span>スタート</span></button>
+    <p id="lastResult" class="last-result is-hidden"></p>
+    <p class="foot">結果はこの端末の中だけに保存されます。ログイン・広告なし。</p>
+  </section>
+
+  <!-- 2. 出題 -->
+  <section id="viewPlay" class="view is-hidden" aria-label="出題">
+    <div class="play-top">
+      <span class="progress" id="progress">1 / 20</span>
+      <button id="quitBtn" class="link-btn">やめる</button>
+    </div>
+    <div class="beats" id="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="stage" id="stage">
+      <p class="count" id="count"></p>
+      <div id="qBox" class="q-box is-hidden">
+        <p class="q-word" id="qWord"></p>
+        <p class="q-ask" id="qAsk"></p>
+      </div>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+    </div>
+    <div class="choices" id="choices">
+      <button class="choice" data-i="0"></button>
+      <button class="choice" data-i="1"></button>
+      <button class="choice" data-i="2"></button>
+    </div>
+  </section>
+
+  <!-- 3. 結果 -->
+  <section id="viewResult" class="view is-hidden" aria-label="結果">
+    <div class="card score-card">
+      <p class="score-label">正解</p>
+      <p class="score"><b id="scCorrect">0</b><span id="scTotal"> / 20</span></p>
+      <p class="score-sub" id="scLate"></p>
+    </div>
+    <div class="card" id="wrongCard">
+      <h2 class="card-title">間違い・遅れた問題</h2>
+      <ul class="wrong-list" id="wrongList"></ul>
+    </div>
+    <button id="retryWrongBtn" class="btn btn-accent btn-xl"><span class="material-symbols-rounded">replay</span><span>間違えた分だけもう1回</span></button>
+    <button id="againBtn" class="btn btn-ghost btn-xl"><span>最初から</span></button>
+  </section>
+</main>
+<div id="snack" class="snack is-hidden" role="status"></div>
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
